@@ -1,51 +1,83 @@
+
 package org.bongz.utils;
 
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Properties;
 
 import org.bongz.constants.FrameworkConstants;
 import org.bongz.enums.ConfigProperties;
 
-
-
 public final class PropertyUtils {
-	
-private PropertyUtils() {}
-	
-	private static Properties property = new Properties();
-	private static final Map<String, String> CONFIGMAP = new HashMap<>();
-	
+
+	private PropertyUtils() {}
+
+	private static final Map<String, String> CONFIGMAP =
+			new HashMap<>();
+
 	static {
-		
-		try (FileInputStream file = new FileInputStream(FrameworkConstants.getConfigfilepath())){
-			 
-			
-			property.load(file);
-			
-			for(Map.Entry<Object, Object> entry: property.entrySet()) {
-				CONFIGMAP.put(String.valueOf(entry.getKey()), String.valueOf(property.get(entry.getKey())).trim());
+
+		Properties properties = new Properties();
+
+		try (FileInputStream file = new FileInputStream(
+				FrameworkConstants.getConfigfilepath())) {
+
+			properties.load(file);
+
+			for (String key : properties.stringPropertyNames()) {
+
+				CONFIGMAP.put(
+						key.toLowerCase(),
+						properties.getProperty(key).trim()
+				);
 			}
-			
-			
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+
 		} catch (IOException e) {
-			e.printStackTrace();
+
+			throw new ExceptionInInitializerError(
+					"Failed to load config.properties: "
+							+ e.getMessage());
 		}
-		
-	}
-	
-	public static String getPropertyValue(ConfigProperties value) throws Exception {
-		
-		if(Objects.isNull(value) || Objects.isNull(CONFIGMAP.get(value.name().toLowerCase()))) {
-			throw new Exception("Property name " + value + " is not found, please check config.properties");
-		}
-		return CONFIGMAP.get(value.name().toLowerCase());
 	}
 
+	public static String getPropertyValue(
+			ConfigProperties property) {
+
+		if (property == null) {
+			throw new IllegalArgumentException(
+					"Configuration property cannot be null");
+		}
+
+		String key = property.name().toLowerCase();
+
+		// Priority 1: JVM system properties
+		String systemValue = System.getProperty(key);
+
+		if (systemValue != null && !systemValue.isBlank()) {
+			return systemValue.trim();
+		}
+
+		// Priority 2: Environment variables
+		String environmentValue = System.getenv(
+				property.name());
+
+		if (environmentValue != null
+				&& !environmentValue.isBlank()) {
+
+			return environmentValue.trim();
+		}
+
+		// Priority 3: config.properties
+		String configValue = CONFIGMAP.get(key);
+
+		if (configValue == null || configValue.isBlank()) {
+
+			throw new IllegalArgumentException(
+					"Missing configuration property: " + key);
+		}
+
+		return configValue;
+	}
 }

@@ -26,6 +26,8 @@ import java.util.Objects;
 import org.aeonbits.owner.ConfigFactory;
 import org.bongz.configs.FrameworkConfig;
 import org.bongz.factories.DriverFactory;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.WebDriver;
 
 
 /**
@@ -59,33 +61,45 @@ public final class Driver {
 	 * @param version
 	 * @throws Exception
 	 */
-	public static void initDriver(String browser, String version) throws Exception {
-		
-		FrameworkConfig config = ConfigFactory.create(FrameworkConfig.class);
-		
-		if(Objects.isNull(DriverManager.getDriver())) {
-			
-			
-			DriverManager.setDriver(DriverFactory.getDriver(browser, version));
-			//DriverManager.getDriver().get(PropertyUtils.getPropertyValue(ConfigProperties.URL));
-			//DriverManager.getDriver().get(JsonUtils.getPropertyValue(ConfigProperties.URL));
-			DriverManager.getDriver().get(config.url());
-			
-			DriverManager.getDriver().manage().deleteAllCookies();
-			DriverManager.getDriver().manage().window().maximize();
-			
+	public static void initDriver(
+			String browser, String version) throws Exception {
+
+		if (DriverManager.getDriver() != null) {
+			return;
+		}
+
+		FrameworkConfig config =
+				ConfigFactory.create(FrameworkConfig.class);
+
+		try {
+			WebDriver driver =
+					DriverFactory.getDriver(browser, version);
+
+			DriverManager.setDriver(driver);
+
+			driver.manage().window()
+					.setSize(new Dimension(1920, 1080));
+
+			driver.manage().deleteAllCookies();
+
+			driver.get(config.url());
+
+		} catch (Exception e) {
+			quitDriver();
+			throw e;
 		}
 	}
 
-	/**
-	 *  Terminates the browser instance.
-	 * Sets the threadlocal to default value, i.e null.
-	 * @author Bongz
-	 */
 	public static void quitDriver() {
-		if(Objects.nonNull(DriverManager.getDriver())) {
-			DriverManager.getDriver().quit();
-			DriverManager.unload();
+
+		WebDriver driver = DriverManager.getDriver();
+
+		if (driver != null) {
+			try {
+				driver.quit();
+			} finally {
+				DriverManager.unload();
+			}
 		}
 	}
 }

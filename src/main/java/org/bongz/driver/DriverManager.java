@@ -1,27 +1,29 @@
-package org.bongz.driver;
 
-import java.util.Objects;
+package org.bongz.driver;
 
 import org.openqa.selenium.WebDriver;
 
 public final class DriverManager {
 
-	public DriverManager() {}
+	private DriverManager() {}
 
-	private static ThreadLocal<WebDriver> dr = new ThreadLocal<>();
+	private static final ThreadLocal<WebDriver> DRIVER =
+			new ThreadLocal<>();
 
 	public static WebDriver getDriver() {
-		return dr.get();
+		return DRIVER.get();
 	}
 
-	static void setDriver(WebDriver driverref) {
-		if(Objects.nonNull(driverref))
-			dr.set(driverref);
+	static void setDriver(WebDriver driver) {
+		if (driver == null) {
+			throw new IllegalArgumentException(
+					"WebDriver cannot be null");
+		}
 
+		DRIVER.set(driver);
 	}
 
 	static void unload() {
-		dr.remove();
+		DRIVER.remove();
 	}
-
 }

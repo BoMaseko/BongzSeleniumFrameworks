@@ -7,7 +7,7 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="ConnectMe_Automation_Framework" />
+        <module name="Enterprise_Test_Automation_Framework" />
       </profile>
     </annotationProcessing>
   </component>

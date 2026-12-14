@@ -25,7 +25,7 @@ public final class FrameworkConstants {
 	private static final String GECKODRIVERPATH = RESOURCESPATH + "/executables/geckodriver.exe";
 	private static final String CONFIGFILEPATH = RESOURCESPATH + "/config/config.properties";
 	private static final String JSONFILEPATH = RESOURCESPATH + "/config/config.json";
-	private static final String EXCELPATH = RESOURCESPATH + "/excel/Book2.xlsx";
+	private static final String EXCELPATH = RESOURCESPATH + "/excel/TestData.xlsx";
 	private static final String EXTENTREPORTFOLDERPATH = System.getProperty("user.dir") + "/extent-test-output/";
 	private static final String RUNMANAGERSHEET = "RUNMANAGER";
 	private static final String ITERATIONDATASHEET = "DATA"; 
